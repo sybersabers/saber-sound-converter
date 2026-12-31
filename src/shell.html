@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saber Sound Converter</title>
-<meta name="description" content="Convert lightsaber sound fonts between Proffieboard, Xenopixel V3 (Xeno3) and CFX file naming — right in your browser, nothing uploaded.">
+<meta name="description" content="Convert lightsaber sound fonts between Proffieboard, Xenopixel V3 (Xeno3) and CFX file naming, or build one from WAV and MP3 files — right in your browser, nothing uploaded.">
 <style>
 /*__FONTS__*/
   /* ===== HUD テーマ（ダーク＋シアン発光＋オレンジのアクセント） ===== */
@@ -186,6 +186,7 @@
   .font{border:1px solid rgba(55,226,255,.22);background:rgba(55,226,255,.025);padding:12px 14px;margin-top:12px}
   .font.off{opacity:.5}
   .font.off .tw,.font.off details{display:none}
+  .font.off.ask{opacity:.85} .font.off.ask details.asg{display:block}
   .font-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .font-h .chk{margin:0}
   .font-h .chk input{width:17px;height:17px}
@@ -213,6 +214,15 @@
   table.map tr.add td{color:#9fc3d6}
   .warnmark{color:var(--warn);cursor:help}
   .unm{margin-top:8px} .unm summary{color:#ffc58f} .unm ul{margin:4px 0;padding-left:20px;font-size:12.5px}
+  .asg{margin-top:10px;border:1px solid rgba(55,226,255,.22);background:rgba(55,226,255,.03);padding:12px 14px}
+  .asg-h{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap} .asg-h b{color:#fff} .asg-h label{display:flex;align-items:center;gap:8px}
+  .asg-l{max-height:420px;overflow:auto;margin-top:10px}
+  .asg-r{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid rgba(55,226,255,.12)}
+  .asg-r .nm{flex:1;min-width:0;overflow-wrap:anywhere;color:#fff} .asg-r .du{color:var(--muted);font-size:12px}
+  .asg-r select{width:230px;max-width:48%} .asg-r.none select{border-color:var(--warn);color:#ffc58f}
+  .ply{flex:none;width:32px;height:32px;padding:0;color:#cfeeff;background:var(--chip);border:1px solid rgba(55,226,255,.35);cursor:pointer;font-size:12px} .ply.on{background:var(--accent);color:#02121a}
+  .fname-in{font-family:var(--disp);font-size:16px !important;color:#fff;width:200px;max-width:60vw}
+  .info{margin:8px 0 4px;color:#9fecff;font-size:12.5px}
   .all{margin-top:6px} .all summary,.unm summary{font-size:12.5px}
 
   /* 変換バー */
@@ -250,7 +260,7 @@
         <small data-t="dropSub"></small>
         <div class="row">
           <label class="btn filebtn"><span data-t="pickFolder"></span><input type="file" id="inFolder" webkitdirectory directory multiple></label>
-          <label class="btn filebtn"><span data-t="pickZip"></span><input type="file" id="inZip" accept=".zip,application/zip" multiple></label>
+          <label class="btn filebtn"><span data-t="pickZip"></span><input type="file" id="inZip" accept=".zip,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac" multiple></label>
         </div>
       </div>
       <div class="srcinfo" id="srcInfo"></div>

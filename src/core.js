@@ -24,7 +24,7 @@ function download(name, blob){
 }
 
 /** ツールの版（ログとお問い合わせメールに入れる） */
-const APP_VER = '0.3.1 (2026-11-22)';
+const APP_VER = '0.4.0 (2026-12-31)';
 /** お店の情報 */
 const SHOP = {name: 'SYBER SABERS', url: 'https://sybersabers.com/', mail: ['info', 'sybersabers.com'], utm: 'utm_source=soundconverter&utm_medium=referral&utm_campaign=saber_sound_converter'};
 const shopUrl = (path = '') => SHOP.url + path + (path.includes('?') ? '&' : '?') + SHOP.utm;
@@ -55,7 +55,7 @@ const Input = {
     if (typeof DecompressionStream === 'undefined') throw new Error('NO_DS');
     const list = await Zip.open(file);
     if (list.some(e => e.encrypted)) throw new Error('ZIP_ENC');
-    const flat = list.some(e => !e.path.includes('/') && SSC.isWav(e.path));
+    const flat = list.some(e => !e.path.includes('/') && SSC.isAudio(e.path));
     const base = file.name.replace(/\.zip$/i, '');
     return list.map(e => Object.assign(e, {path: prefix + (flat ? base + '/' : '') + e.path}));
   },

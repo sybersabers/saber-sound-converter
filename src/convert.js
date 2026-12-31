@@ -11,7 +11,9 @@ const SSC = (() => {
   /** 無視するファイル（OS が勝手に作るもの） */
   const JUNK = /(^|\/)(__MACOSX\/|\.DS_Store$|\._|Thumbs\.db$|desktop\.ini$|\.Spotlight|\.Trashes|System Volume Information\/|\.font$)/i;
   const isWav = p => /\.wav$/i.test(p);
-  const AUDIO_OTHER = /\.(mp3|ogg|flac|aif|aiff|m4a)$/i;
+  const AUDIO_OTHER = /\.(mp3|ogg|opus|flac|aif|aiff|m4a|aac)$/i;
+  /** WAV に変換して使える音声（AIFF はブラウザが読めないので対象外） */
+  const isAudio = p => /\.(wav|mp3|m4a|aac|ogg|opus|flac)$/i.test(p);
   const baseName = p => p.slice(p.lastIndexOf('/') + 1);
   const dirName = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
   const stripExt = n => n.replace(/\.[^.]+$/, '');
@@ -192,7 +194,7 @@ const SSC = (() => {
   const isSystemFolder = font => font.files.some(x => /^(fontnotfound|sdcarderror|configorfoldererror|lowbattery)\.wav$/i.test(x.rel));
 
   /** BGM（tracks）しか入っていない＝音源ではなく、SD カード直下の共通 BGM フォルダ */
-  const isTracksOnly = font => { const w = font.files.filter(x => isWav(x.rel)); return w.length > 0 && w.every(x => /^tracks?\//i.test(x.rel)); };
+  const isTracksOnly = font => { const w = font.files.filter(x => isAudio(x.rel)); return w.length > 0 && w.every(x => /^tracks?\//i.test(x.rel)); };
 
   function detect(font){
     const s = {proffie: 0, xeno3: 0, cfx: 0, verso: 0, asteria: 0};
@@ -202,7 +204,7 @@ const SSC = (() => {
       if (n === 'config.ini' || n === 'smoothsw.ini') s.proffie += 20;
       if (n === 'font_config.txt' || n === 'leds.txt') s.cfx += 20;
       if (n === 'fontconfig.ini') s.xeno3 += 20;
-      if (!isWav(n)) continue;
+      if (!isAudio(n)) continue;
       wavs++;
       if (/ \(\d+\)$/.test(b)) s.xeno3 += 3;
       if (/^(clsh|swng|blst|bgnlock|bgndrag|bgnmelt|bgnlb|endlb|ccbegin|ccchange|ccend|pstoff|slsh)\d*$/.test(b)) s.proffie += 3;
@@ -218,6 +220,36 @@ const SSC = (() => {
   }
 
   /* ---------- 3. 種類＋番号に分解 ---------- */
+  /** BGM のファイル名。WAV はそのまま、MP3 などは Proffie で使える英数字の名前にして .wav に（使える文字がなければ '' → trackNN.wav） */
+  const safeName = s => s.normalize('NFKC').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/_{2,}/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  const trackName = (rel, force) => {
+    const n = baseName(rel);
+    if (isWav(n) && !force) return n;
+    const s = safeName(stripExt(n)); return /[A-Za-z0-9]/.test(s) ? s + '.wav' : '';
+  };
+
+  /** ばらばらの音声ファイルの種類を、ファイル名から推測する。分からなければ '' */
+  const GUESS = [
+    ['swingh', /swing\s*h(igh)?\b|h(i|igh)?\s*swing/], ['swingl', /swing\s*l(ow)?\b|l(o|ow)?\s*swing/],
+    ['bgnlock', /(begin|bgn|start)\s*lock/], ['endlock', /end\s*lock/], ['lock', /lock\s*up|\block\b|ロックアップ|つばぜり/],
+    ['bgndrag', /(begin|bgn|start)\s*drag/], ['enddrag', /end\s*drag/], ['drag', /\bdrag|ドラッグ/],
+    ['bgnmelt', /(begin|bgn|start)\s*melt/], ['endmelt', /end\s*melt/], ['melt', /\bmelt|メルト/],
+    ['lb', /light?ning\s*block|ライトニング/],
+    ['preon', /\bpre\s*on|点灯前/], ['pstoff', /\b(post|pst)\s*off|消灯後/],
+    ['in', /(power|saber)\s*off|pwr\s*off|turn\s*off|retract|deactivat|消灯|オフ/], ['out', /(power|saber)\s*on\b|pwr\s*on|turn\s*on|ignit|extend|(^|[^e])activat|点灯|起動|オン/],
+    ['clsh', /clash|\bclsh|\bhit\b|クラッシュ|衝突/], ['blst', /blaster|\bblst|deflect|ブラスター/], ['stab', /\bstab|スタブ|突き/],
+    ['swng', /swing|\bswng|\bswish|スイング|スウィング/], ['spin', /\bspin|スピン/],
+    ['track', /\bbgm\b|\btrack|\bmusic|\btheme|\bsoundtrack|\bost\b|音楽|テーマ|曲/],
+    ['quote', /quote|\bvoice|\bline\b|セリフ|台詞|せりふ|ボイス/], ['force', /\bforce|フォース/],
+    ['hum', /\bhumm?\b|\bidle\b|ハム/], ['boot', /\bboot/], ['font', /\bfont/]
+  ];
+  function guessType(rel, fmt = 'proffie'){
+    const sp = splitName(rel, fmt), t = F[fmt].read[sp.name] || F.proffie.read[sp.name];
+    if (t) return t;
+    const s = stripExt(baseName(rel)).normalize('NFKC').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[\s_\-.()\[\]\d]+/g, ' ').trim();
+    const g = GUESS.find(([, re]) => re.test(s)); return g ? g[0] : '';
+  }
+
   /** 1つのファイル → {name（種類名・小文字）, num（番号。なければ 0）} */
   function splitName(rel, fmt){
     const lo = rel.toLowerCase(), parts = lo.split('/'), file = stripExt(parts[parts.length - 1]);
@@ -232,7 +264,7 @@ const SSC = (() => {
     if (!m) m = /^(.*?)[\s_-]*(\d*)$/.exec(file);         // clash1 / clsh01 / clash_01 / 001
     let name = m[1], num = m[2] ? +m[2] : 0;
     if (!name && dir) name = dir;                          // clsh/001.wav
-    if (dir === 'tracks' || dir === 'track') return {name: 'track', num, keep: baseName(rel)};
+    if (dir === 'tracks' || dir === 'track') return {name: 'track', num, keep: trackName(rel)};
     // 種類フォルダの中（clsh/xxx.wav）はフォルダ名を優先（ProffieOS と同じ）。ファイル名と違えば記録
     if (dir && parts.length === 2 && F[fmt].read[dir] && name !== dir) return {name: dir, num, misnamed: name};
     if (fmt === 'cfx' && name === 'pwroff' && num === 2) return {name: 'pwroff2', num: 0};
@@ -247,12 +279,20 @@ const SSC = (() => {
     const def = F[fmt], types = new Map(), unknown = [], configs = [];
     for (const f of font.files) {
       const n = baseName(f.rel);
-      if (!isWav(n)) {
+      if (!isAudio(n)) {
         if (AUDIO_OTHER.test(n)) unknown.push({f, why: 'notWav'});
         else configs.push(f);
         continue;
       }
       const sp = splitName(f.rel, fmt);
+      // 画面で種類を選んだファイル（font.assign：rel → 中間名。'' は未選択）
+      const as = font.assign && font.assign.get(f.rel);
+      if (as === '') { unknown.push({f, why: 'noType'}); continue; }
+      if (as) {
+        if (!types.has(as)) types.set(as, []);
+        types.get(as).push({f, name: as, num: sp.num, keep: as === 'track' ? sp.keep ?? trackName(f.rel, true) : undefined});
+        continue;
+      }
       let key = sp.name;
       if (key === 'pwroff2') key = 'pwroff';
       const type = def.read[key];
@@ -271,7 +311,7 @@ const SSC = (() => {
   }
 
   /* ---------- 4. 変換先のファイル名を決める ---------- */
-  const DEFAULT_OPTS = {digits: 2, meltToDrag: true, xenoIni: true};
+  const DEFAULT_OPTS = {digits: 2, meltToDrag: true, xenoIni: true, std: true};
 
 
   /**
@@ -406,6 +446,6 @@ const SSC = (() => {
   /** 対象外の形式（Verso／Asteria）や判定結果の表示用 */
   const label = id => (F[id] || {}).label || id;
 
-  return {isTracksOnly, isExtras, isSystemFolder, xenoIni, xenoKey, FORMATS, TARGETS, PROFFIE_TYPES, groupFonts, detect, parse, plan, findMixedDupes, uniquePaths, splitName, label, DEFAULT_OPTS, isWav};
+  return {isAudio, guessType, isTracksOnly, isExtras, isSystemFolder, xenoIni, xenoKey, FORMATS, TARGETS, PROFFIE_TYPES, groupFonts, detect, parse, plan, findMixedDupes, uniquePaths, splitName, label, DEFAULT_OPTS, isWav};
 })();
 if (typeof module !== 'undefined') module.exports = SSC;

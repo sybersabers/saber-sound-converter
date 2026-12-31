@@ -161,4 +161,25 @@ const Wav = {
   isStd: f => f && f.tag === 1 && f.rate === 44100 && f.bits === 16 && f.ch === 1,
   fmt: f => f ? `${f.rate / 1000}kHz/${f.bits}bit/${f.ch === 1 ? 'mono' : f.ch === 2 ? 'stereo' : f.ch + 'ch'}${f.tag === 1 ? '' : '/fmt' + f.tag}` : '?'
 };
+
+/** 音声 → 44.1kHz／16bit／モノラルの WAV。読み取りはブラウザの機能（MP3・M4A・OGG・FLAC・WAV など） */
+const Pcm = {
+  async toStd(u8){
+    const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ab = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+    const buf = await new AC(1, 1, 44100).decodeAudioData(ab);   // 44.1kHz への変換もここで行われる
+    if (!buf.length) throw new Error('EMPTY');
+    const n = buf.length, C = buf.numberOfChannels, ch = Array.from({length: C}, (_, i) => buf.getChannelData(i));
+    const out = new Uint8Array(44 + n * 2), d = new DataView(out.buffer), s4 = (i, s) => { for (let k = 0; k < 4; k++) out[i + k] = s.charCodeAt(k); };
+    s4(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s4(8, 'WAVE'); s4(12, 'fmt '); d.setUint32(16, 16, true);
+    d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 44100, true); d.setUint32(28, 88200, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+    s4(36, 'data'); d.setUint32(40, n * 2, true);
+    const pcm = new Int16Array(out.buffer, 44, n);
+    for (let i = 0; i < n; i++) {
+      let v = 0; for (let c = 0; c < C; c++) v += ch[c][i];
+      v = Math.round(v / C * 32768); pcm[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : v;
+    }
+    return out;
+  }
+};
 if (typeof module !== 'undefined') module.exports = {Zip, Wav};
