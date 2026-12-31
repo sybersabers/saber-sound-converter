@@ -14,6 +14,7 @@ const App = {
     $('langSel').onchange = e => { lang = e.target.value; store.set('lang', lang); this.renderAll(); };
     $('dlgOk').onclick = () => $('dlg').close();
     $('btnConvert').onclick = () => this.convert();
+    $('btnClear2').onclick = () => { this.clearAll(); scrollTo({top: 0, behavior: 'smooth'}); };
     $('mailLink').onclick = e => { e.preventDefault(); this.openMail(); };
     document.addEventListener('click', async e => {
       const b = e.target.closest('.shr-link'); if (!b) return;
@@ -213,7 +214,7 @@ const App = {
   renderSource(){
     const n = this.fonts.length, files = this.fonts.reduce((a, f) => a + f.files.length, 0);
     $('srcInfo').innerHTML = n ? `<span class="mono badge">${esc(t('loaded', {fonts: n, files}))}</span>${this.ignored ? ` <small>${esc(t('ignored', {n: this.ignored}))}</small>` : ''} <button class="btn tiny" id="btnClear">${t('clear')}</button>` : '';
-    const c = $('btnClear'); if (c) c.onclick = () => { this.entries = []; this.fonts = []; this.ignored = 0; this.last = null; this.renderAll(); };
+    const c = $('btnClear'); if (c) c.onclick = () => this.clearAll();
     $('drop').classList.toggle('has', n > 0);
   },
 
@@ -322,6 +323,11 @@ const App = {
     return w;
   },
 
+  /** 入れた音源をすべて外す（元のファイルには触らない） */
+  clearAll(){
+    if (this.au) { this.au.a.pause(); URL.revokeObjectURL(this.au.url); this.au = null; }
+    this.entries = []; this.fonts = []; this.ignored = 0; this.last = null; this.renderAll();
+  },
   selected(){ return this.fonts.filter(f => f.include); },
   renderBar(){
     const sel = this.selected();
@@ -329,6 +335,7 @@ const App = {
     const keepAll = sel.length > 0 && sel.every(f => this.isKeep(f)), one = files === 1 ? this.planFor(sel[0]).items[0] : null;
     $('sumBar').textContent = one ? t('sumOne', {a: one.src.rel, b: one.out.split('/').pop()}) : keepAll ? t('sumZip', {n: files}) : sel.length ? t('sumBar', {fonts: sel.length, files, tgt: SSC.label(this.target)}) : (this.fonts.length ? t('nothing') : '');
     $('btnConvert').disabled = !sel.length || this.busy;
+    $('btnClear2').hidden = !this.fonts.length; $('btnClear2').disabled = !!this.busy;
     const r = $('result');
     if (this.last) {
       r.hidden = false;
