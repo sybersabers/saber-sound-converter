@@ -3,6 +3,7 @@
 セーバー音源（サウンドフォント）のファイル名・フォルダ構成を、別のボード用に変換するブラウザツール。
 Proffieboard（ProffieOS）／Xenopixel V3（Xeno3）／Crystal Focus X・Golden Harvest v3（CFX）の相互変換に対応（全6方向）。Verso／Asteria は読み込みのみ。
 WAV・MP3・M4A・AAC・OGG・OPUS・FLAC のばらばらの音声からも、種類を選んで音源を作れる（44.1kHz／16bit／モノラルの WAV に変換）。
+ファイル名は「そのまま」（標準）か「ボードの名前にする」を選べる。1 個だけなら WAV を直接、複数なら ZIP でダウンロードする。
 音源はブラウザの中だけで処理し、どこにも送信しない。
 
 - 公開用：`index.html`（1枚で完結。フォントも埋め込み、外部への通信なし）

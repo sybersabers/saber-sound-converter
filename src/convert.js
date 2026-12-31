@@ -445,7 +445,9 @@ const SSC = (() => {
 
   /** 対象外の形式（Verso／Asteria）や判定結果の表示用 */
   const label = id => (F[id] || {}).label || id;
+  /** 変換先のボードで実際に使う名前（無い種類は ''） */
+  const typeName = (target, type, o) => { const d = F[target]; if (target === 'cfx' && o && o.meltToDrag) type = type.replace('melt', 'drag'); return target === 'proffie' ? (type === 'track' ? 'tracks' : type) : (d && d.write && d.write[type]) || ''; };
 
-  return {isAudio, guessType, isTracksOnly, isExtras, isSystemFolder, xenoIni, xenoKey, FORMATS, TARGETS, PROFFIE_TYPES, groupFonts, detect, parse, plan, findMixedDupes, uniquePaths, splitName, label, DEFAULT_OPTS, isWav};
+  return {isAudio, guessType, isTracksOnly, isExtras, isSystemFolder, xenoIni, xenoKey, FORMATS, TARGETS, PROFFIE_TYPES, groupFonts, detect, parse, plan, findMixedDupes, uniquePaths, splitName, label, typeName, DEFAULT_OPTS, isWav};
 })();
 if (typeof module !== 'undefined') module.exports = SSC;

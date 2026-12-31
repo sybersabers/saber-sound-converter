@@ -219,9 +219,12 @@
   .asg-l{max-height:420px;overflow:auto;margin-top:10px}
   .asg-r{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid rgba(55,226,255,.12)}
   .asg-r .nm{flex:1;min-width:0;overflow-wrap:anywhere;color:#fff} .asg-r .du{color:var(--muted);font-size:12px}
-  .asg-r select{width:230px;max-width:48%} .asg-r.none select{border-color:var(--warn);color:#ffc58f}
+  .asg-r select{width:270px;max-width:48%} .asg-r.none select{border-color:var(--warn);color:#ffc58f}
   .ply{flex:none;width:32px;height:32px;padding:0;color:#cfeeff;background:var(--chip);border:1px solid rgba(55,226,255,.35);cursor:pointer;font-size:12px} .ply.on{background:var(--accent);color:#02121a}
   .fname-in{font-family:var(--disp);font-size:16px !important;color:#fff;width:200px;max-width:60vw}
+  .nmode{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 4px} .nmode>span{color:#fff}
+  .nmode .btn.on{background:rgba(55,226,255,.22);color:#fff;border-color:var(--accent)} .nmode small{flex-basis:100%}
+  .asg-r .du{min-width:34px;text-align:right} .asg-r .arr{color:var(--accent)} .asg-r .nm.out{color:#9fecff}
   .info{margin:8px 0 4px;color:#9fecff;font-size:12.5px}
   .all{margin-top:6px} .all summary,.unm summary{font-size:12.5px}
 
@@ -235,6 +238,7 @@
   .done-h b{font-size:20px;color:var(--accent);letter-spacing:.08em;text-shadow:0 0 14px rgba(55,226,255,.6)}
   .result details{margin-top:8px}
   body.is-busy main{pointer-events:none}
+  @media (max-width:560px){.asg-r{flex-wrap:wrap} .asg-r select{width:100%;max-width:none} .asg-r .nm.out{flex-basis:70%} .asg-h label{width:100%;flex-wrap:wrap} .asg-h select{width:100%}}
 </style>
 </head>
 <body>

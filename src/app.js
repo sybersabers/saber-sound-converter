@@ -72,9 +72,11 @@ const App = {
         for (const x of f.files) if (SSC.isAudio(x.rel) && !assign.has(x.rel)) assign.set(x.rel, SSC.guessType(x.rel, fmt));
       }
       const same = o && o.files.length === f.files.length;
-      return Object.assign(f, {det, sys, tracksOnly, extras, loose, assign, dur: o ? o.dur : new Map(), alias: o ? o.alias : '',
+      return Object.assign(f, {det, sys, tracksOnly, extras, loose, free: loose || extras, keep: o ? o.keep : store.get('keepNames', true), assign, dur: o ? o.dur : new Map(), alias: o ? o.alias : '',
         fmt, include: o ? o.include : loose || (det.format !== this.target && !tracksOnly && !sys && !extras), exclude: new Map(), wavBad: same ? o.wavBad : null, open: o ? o.open : false});
     });
+    // 音声ファイルだけのフォルダを入れたとき（ほかに音源がない）は、最初から変換の対象にする
+    if (this.fonts.every(f => f.free)) this.fonts.forEach(f => { if (!old.has(f.root)) f.include = true; });
     this.renderAll();
     this.loadFontTxt();
     this.scanFonts();
@@ -116,13 +118,25 @@ const App = {
     const end = () => { if (this.au === me) { this.au = null; URL.revokeObjectURL(url); document.querySelectorAll('.ply.on').forEach(b => { b.classList.remove('on'); b.textContent = '▶'; }); } };
     a.onended = end; a.play().catch(end);
   },
+  /** ファイル名の扱いを選ぶボタン（音声ファイルだけのとき） */
+  modeHtml(f, fi){
+    if (!f.free) return '';
+    const T = SSC.label(this.target), b = (k, s) => `<button class="btn small${f.keep === k ? ' on' : ''}" data-keep="${fi}" data-v="${k ? 1 : 0}" aria-pressed="${f.keep === k}">${esc(s)}</button>`;
+    return `<div class="nmode"><span>${t('nmT')}</span>${b(true, t('nmKeep'))}${b(false, t('nmBoard', {tgt: T}))}${f.keep ? `<small>${esc(t('nmKeepHint', {tgt: T}))}</small>` : ''}</div>`;
+  },
+  plyHtml(x, fi){ const on = this.au && this.au.x === x; return `<button class="ply${on ? ' on' : ''}" data-ply="${fi}" data-rel="${esc(x.rel)}" aria-label="${t(on ? 'asgStop' : 'asgPlay')}">${on ? '■' : '▶'}</button>`; },
+  keepHtml(f, fi, pl){
+    const mm = s => s ? `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}` : '';
+    return `<div class="asg"><div class="asg-l" style="margin-top:0" data-asgl="${fi}">${pl.items.map(i => `<div class="asg-r">${this.plyHtml(i.src, fi)}<span class="nm">${esc(i.src.rel)}</span><span class="arr">→</span><span class="nm out">${esc(i.out)}</span><span class="du mono">${mm(f.dur.get(i.src.rel))}</span></div>`).join('')}</div></div>`;
+  },
   asgHtml(f, fi){
     const fs = this.asgFiles(f); if (!fs.length) return '';
-    const TY = t('types'), opt = v => `<option value="">${t('asgNone')}</option>` + Object.keys(TY).map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(TY[k])}</option>`).join('');
+    const TY = t('types'), T = SSC.label(this.target), nm = k => { const n = SSC.typeName(this.target, k, this.opts); return n ? t('tyFmt', {n, d: TY[k]}) : t('tyNo', {d: TY[k], tgt: T}); };
+    const opt = v => `<option value="">${t('asgNone')}</option>` + Object.keys(TY).map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(nm(k))}</option>`).join('');
     const mm = s => s ? `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}` : '';
     const body = `<div class="asg-h">${f.loose ? `<b>${t('asgT')}</b>` : ''}<span class="hsp"></span><label><small>${t('asgAll')}</small><select data-asgall="${fi}">${opt('')}</select></label></div>
       ${f.loose ? `<small>${t('asgHint')}</small>` : ''}
-      <div class="asg-l" data-asgl="${fi}">${fs.map(x => { const v = f.assign.get(x.rel) || ''; return `<div class="asg-r${v ? '' : ' none'}"><button class="ply${this.au && this.au.x === x ? ' on' : ''}" data-ply="${fi}" data-rel="${esc(x.rel)}" aria-label="${t('asgPlay')}">${this.au && this.au.x === x ? '■' : '▶'}</button><span class="nm">${esc(x.rel)}</span><span class="du mono">${mm(f.dur.get(x.rel))}</span><select data-asg="${fi}" data-rel="${esc(x.rel)}" aria-label="${esc(x.rel)}">${opt(v)}</select></div>`; }).join('')}</div>`;
+      <div class="asg-l" data-asgl="${fi}">${fs.map(x => { const v = f.assign.get(x.rel) || ''; return `<div class="asg-r${v ? '' : ' none'}">${this.plyHtml(x, fi)}<span class="nm">${esc(x.rel)}</span><span class="du mono">${mm(f.dur.get(x.rel))}</span><select data-asg="${fi}" data-rel="${esc(x.rel)}" aria-label="${esc(x.rel)}">${opt(v)}</select></div>`; }).join('')}</div>`;
     return f.loose ? `<div class="asg">${body}</div>` : `<details class="asg" data-asgd="${fi}"${f.open || f.extras ? ' open' : ''}><summary>${esc(t('asgMore', {n: fs.length}))}</summary>${body}</details>`;
   },
 
@@ -172,7 +186,15 @@ const App = {
     if (changed) { this.renderPreview(); this.renderBar(); }
   },
 
+  /** ファイル名をそのままにする（WAV に変換するだけ）か */
+  isKeep(f){ return !!(f.free && f.keep); },
   planFor(f){
+    if (this.isKeep(f)) {
+      const au = f.files.filter(x => SSC.isAudio(x.rel)), bad = f.files.filter(x => /\.aiff?$/i.test(x.rel));
+      const pl = {items: au.map(x => ({out: SSC.isWav(x.rel) ? x.rel : x.rel.replace(/\.[^.\/]+$/, '.wav'), src: x, type: 'wav', note: ''})), extra: [], warnings: [], unmapped: bad.map(x => ({out: '_unmapped/' + x.rel, src: x, why: 'notWav'}))};
+      SSC.uniquePaths(pl.items.concat(pl.unmapped));
+      return pl;
+    }
     const pl = SSC.plan(f, f.fmt, this.target, Object.assign({}, this.opts, {exclude: f.exclude.get(f.fmt), xenoKey: /^\d+$/.test(f.name) && f.alias ? f.alias : f.name}));
     SSC.uniquePaths(pl.items.concat(pl.extra).concat(pl.unmapped));
     return pl;
@@ -236,7 +258,7 @@ const App = {
     const tgtLabel = SSC.label(this.target);
     const scr = {}; el.querySelectorAll('[data-asgl]').forEach(d => scr[d.dataset.asgl] = d.scrollTop);
     el.innerHTML = this.fonts.map((f, fi) => {
-      const pl = this.planFor(f);
+      const pl = this.planFor(f), keep = this.isKeep(f);
       const wavItems = pl.items.filter(i => SSC.isWav(i.out));
       // 種類ごとにまとめる
       const groups = new Map();
@@ -250,7 +272,7 @@ const App = {
       const warns = this.warnings(f, pl);
       const conv = pl.items.filter(i => this.needConv(f, i.src)).length;
       if (!this.opts.std && f.wavBad && f.wavBad.length) warns.push(t('wFormat', {n: f.wavBad.length, f: f.wavBad[0].rel, fmt: f.wavBad[0].fmt}));
-      if (f.fmt === this.target && !f.loose && !f.include) warns.unshift(t('same'));
+      if (f.fmt === this.target && !f.free && !f.include) warns.unshift(t('same'));
       if (f.tracksOnly) warns.unshift(t('wTracksOnly'));
       if (f.sys) warns.unshift(t('wSystem'));
       if (f.extras && !f.include) warns.unshift(t('wExtras'));
@@ -260,22 +282,24 @@ const App = {
       return `<section class="font${f.include ? '' : ' off'}${f.extras ? ' ask' : ''}" data-fi="${fi}">
         <div class="font-h">
           <label class="chk"><input type="checkbox" data-inc="${fi}"${f.include ? ' checked' : ''}><span class="sr">${t('include')}</span></label>
-          ${f.loose ? `<label><small>${t('looseName')}</small> <input type="text" class="fname-in" data-name="${fi}" value="${esc(f.name)}" maxlength="40"></label>` : `<b class="fname">${esc(f.name)}</b>`}${f.alias ? `<span class="falias">${esc(f.alias)}</span>` : ''}<small class="mono froot">${esc(f.root)}</small>
+          ${f.loose && keep ? `<b class="fname">${t('looseT')}</b>` : f.loose ? `<label><small>${t('looseName')}</small> <input type="text" class="fname-in" data-name="${fi}" value="${esc(f.name)}" maxlength="40"></label>` : `<b class="fname">${esc(f.name)}</b>`}${f.alias ? `<span class="falias">${esc(f.alias)}</span>` : ''}<small class="mono froot">${esc(f.root)}</small>
           <span class="hsp"></span>
-          ${f.loose ? '' : `<label class="mono fsel"><span>${t('detected')}</span><select data-fmt="${fi}" aria-label="${t('detected')}">${fmtSel}</select></label>`}
-          <span class="mono farrow">→ <b>${tgtLabel}</b></span>
+          ${f.free ? '' : `<label class="mono fsel"><span>${t('detected')}</span><select data-fmt="${fi}" aria-label="${t('detected')}">${fmtSel}</select></label>`}
+          <span class="mono farrow">→ <b>${keep ? 'WAV' : tgtLabel}</b></span>
         </div>
-        <div class="fstats mono"><span>${f.files.length} ${t('files')}</span><span class="ok">${wavItems.length} ${t('converted')}</span>${pl.unmapped.length ? `<span class="wn">${pl.unmapped.length} ${t('unmapped')}</span>` : ''}${SSC.FORMATS[f.fmt].inputOnly && !f.loose ? `<span>* ${t('inputOnly')}</span>` : ''}</div>
+        <div class="fstats mono"><span>${f.files.length} ${t('files')}</span><span class="ok">${wavItems.length} ${t('converted')}</span>${pl.unmapped.length ? `<span class="wn">${pl.unmapped.length} ${t('unmapped')}</span>` : ''}${SSC.FORMATS[f.fmt].inputOnly && !f.free ? `<span>* ${t('inputOnly')}</span>` : ''}</div>
         ${conv ? `<p class="info">${esc(t('wToStd', {n: conv}))}</p>` : ''}
-        ${this.asgHtml(f, fi)}
+        ${this.modeHtml(f, fi)}
+        ${keep ? this.keepHtml(f, fi, pl) : this.asgHtml(f, fi)}
         ${warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
-        <div class="tw"><table class="map"><thead><tr><th>${t('colType')}</th><th>${t('colFrom')}</th><th></th><th>${t('colTo')} (${tgtLabel})</th><th></th></tr></thead><tbody>${rows}${extra}</tbody></table></div>
+        ${keep ? '' : `<div class="tw"><table class="map"><thead><tr><th>${t('colType')}</th><th>${t('colFrom')}</th><th></th><th>${t('colTo')} (${tgtLabel})</th><th></th></tr></thead><tbody>${rows}${extra}</tbody></table></div>`}
         ${un ? `<details class="unm"><summary>${t('unmappedT')}（${pl.unmapped.length}）</summary><ul>${un}</ul></details>` : ''}
-        <details class="all"><summary>${t('showAll')}</summary><pre class="log">${esc(all)}</pre></details>
+        ${keep ? '' : `<details class="all"><summary>${t('showAll')}</summary><pre class="log">${esc(all)}</pre></details>`}
       </section>`;
     }).join('');
     el.querySelectorAll('[data-inc]').forEach(c => c.onchange = () => { this.fonts[+c.dataset.inc].include = c.checked; this.last = null; this.renderPreview(); this.renderBar(); });
     el.querySelectorAll('[data-asgl]').forEach(d => d.scrollTop = scr[d.dataset.asgl] || 0);
+    el.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => { const f = this.fonts[+b.dataset.keep]; f.keep = b.dataset.v === '1'; f.include = true; store.set('keepNames', f.keep); this.last = null; this.renderPreview(); this.renderBar(); });
     el.querySelectorAll('[data-asgd]').forEach(d => d.ontoggle = () => { this.fonts[+d.dataset.asgd].open = d.open; });
     el.querySelectorAll('[data-asg]').forEach(s => s.onchange = () => this.setType(this.fonts[+s.dataset.asg], [s.dataset.rel], s.value));
     el.querySelectorAll('[data-asgall]').forEach(s => s.onchange = () => { const f = this.fonts[+s.dataset.asgall]; if (s.value) this.setType(f, this.asgFiles(f).map(x => x.rel), s.value); });
@@ -289,6 +313,7 @@ const App = {
 
   /** 注意書き。BGM だけのときと、くり返す音に MP3 などを使ったときは専用の案内を出す */
   warnings(f, pl){
+    if (this.isKeep(f)) return pl.items.some(i => /[^\x20-\x7e]/.test(i.out)) ? [t('wKeepName')] : [];
     const only = pl.items.length > 0 && pl.items.every(i => i.type === 'track');
     const w = pl.warnings.filter(x => !(only && x.key === 'wNoHum')).map(x => t(x.key, x.args));
     if (only && !f.tracksOnly && this.target !== 'xeno3') w.unshift(t('wTracksHow'));
@@ -301,7 +326,8 @@ const App = {
   renderBar(){
     const sel = this.selected();
     const files = sel.reduce((a, f) => { const pl = this.planFor(f); return a + pl.items.length + pl.extra.length + pl.unmapped.length; }, 0);
-    $('sumBar').textContent = sel.length ? t('sumBar', {fonts: sel.length, files, tgt: SSC.label(this.target)}) : (this.fonts.length ? t('nothing') : '');
+    const keepAll = sel.length > 0 && sel.every(f => this.isKeep(f)), one = files === 1 ? this.planFor(sel[0]).items[0] : null;
+    $('sumBar').textContent = one ? t('sumOne', {a: one.src.rel, b: one.out.split('/').pop()}) : keepAll ? t('sumZip', {n: files}) : sel.length ? t('sumBar', {fonts: sel.length, files, tgt: SSC.label(this.target)}) : (this.fonts.length ? t('nothing') : '');
     $('btnConvert').disabled = !sel.length || this.busy;
     const r = $('result');
     if (this.last) {
@@ -328,18 +354,19 @@ const App = {
       let dir = base.replace(/[<>:"|?*\\/]/g, '_') || 'font', k = 2;
       while (used.has(dir.toLowerCase())) dir = `${base}_${k++}`;
       used.add(dir.toLowerCase());
-      log.push(`==== ${f.name}${f.alias ? ' ' + f.alias : ''}  (${f.root || '/'})  ${SSC.label(f.fmt)} → ${T}  [${dir}/]`);
+      const keep = this.isKeep(f), pre = keep && sel.length === 1 ? '' : dir + '/';   // そのままの名前で 1 組だけなら、余計なフォルダを作らない
+      log.push(`==== ${f.name}${f.alias ? ' ' + f.alias : ''}  (${f.root || '/'})  ${keep ? 'WAV' : `${SSC.label(f.fmt)} → ${T}`}  [${pre}]`);
       for (const w of this.warnings(f, pl)) log.push(`! ${w}`);
       if (f.wavBad && f.wavBad.length) { log.push(`! ${t('wFormat', {n: f.wavBad.length, f: f.wavBad[0].rel, fmt: f.wavBad[0].fmt})}`); for (const b of f.wavBad) log.push(`    ${b.rel}  ${b.fmt}`); }
-      for (const it of pl.items) { const conv = this.needConv(f, it.src); jobs.push({path: `${dir}/${it.out}`, src: it.src, conv, raw: `${dir}/_unmapped/${it.src.rel}`}); log.push(`  ${it.src.rel}  →  ${it.out}${conv ? '   [44.1kHz/16bit/mono]' : ''}${it.note === 'unverified' ? '   [unverified]' : it.note === 'copy' ? '   [copy]' : ''}`); }
+      for (const it of pl.items) { const conv = this.needConv(f, it.src); jobs.push({path: pre + it.out, src: it.src, conv, raw: pre + (keep ? '' : '_unmapped/') + it.src.rel}); log.push(`  ${it.src.rel}  →  ${it.out}${conv ? '   [44.1kHz/16bit/mono]' : ''}${it.note === 'unverified' ? '   [unverified]' : it.note === 'copy' ? '   [copy]' : ''}`); }
       for (const x of pl.extra) { jobs.push({path: `${dir}/${x.out}`, text: x.text}); log.push(`  (new)  →  ${x.out}${x.out === 'fontconfig.ini' ? '   ' + x.text : ''}`); }
-      for (const u of pl.unmapped) { jobs.push({path: `${dir}/${u.out}`, src: u.src}); log.push(`  ${u.src.rel}  →  ${u.out}   [${t('why')[u.why] || u.why}]`); }
+      for (const u of pl.unmapped) { jobs.push({path: pre + u.out, src: u.src}); log.push(`  ${u.src.rel}  →  ${u.out}   [${t('why')[u.why] || u.why}]`); }
       log.push('');
     }
     const fails = []; let logText = '';
     this.busyShow(true);
     try {
-      const zw = Zip.writer(), enc = new TextEncoder();
+      const zw = Zip.writer(), enc = new TextEncoder(); let single = null;
       for (let i = 0; i < jobs.length; i++) {
         const j = jobs[i];
         this.busyStep(i, jobs.length, j.path);
@@ -348,15 +375,19 @@ const App = {
           // 読めない音声は止めずに、元のまま残す（WAV は同じ場所、MP3 などは _unmapped）
           try { data = await Pcm.toStd(data); } catch (e) { fails.push(j.src.rel); if (!SSC.isWav(j.src.rel)) path = j.raw; }
         }
+        if (jobs.length === 1 && j.src) { single = {name: path.split('/').pop(), data}; break; }
         zw.add(path, data);
         if (j.conv || i % 8 === 7) await new Promise(r => setTimeout(r));
       }
       if (fails.length) log.push(`! ${t('wFail', {n: fails.length, f: fails.join(', ')})}`);
       logText = log.join('\r\n');
-      zw.add('conversion_log.txt', enc.encode('﻿' + logText));
+      if (single && fails.length) { showDialog(t('error'), t('wFail1', {f: fails[0]})); return; }
+      const keepAll = sel.every(f => this.isKeep(f));
+      if (!single && !keepAll) zw.add('conversion_log.txt', enc.encode('﻿' + logText));
       this.busyStep(jobs.length, jobs.length, '');
-      const blob = zw.finish();
-      const name = sel.length === 1 ? `${sel[0].name}_${T}.zip` : `SoundFonts_${T}_${stamp()}.zip`;
+      // 1 ファイルだけなら WAV をそのまま、複数なら ZIP
+      const blob = single ? new Blob([single.data], {type: 'audio/wav'}) : zw.finish();
+      const name = single ? single.name : keepAll ? `${sel.length === 1 && !sel[0].loose ? sel[0].name + '_WAV' : 'WAV_' + stamp()}.zip` : sel.length === 1 ? `${sel[0].name}_${T}.zip` : `SoundFonts_${T}_${stamp()}.zip`;
       this.last = {name, blob, log: logText};
       download(name, blob);
       if (fails.length) showDialog(t('done'), t('wFail', {n: fails.length, f: fails.slice(0, 5).join(', ') + (fails.length > 5 ? ' …' : '')}));

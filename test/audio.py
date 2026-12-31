@@ -22,8 +22,16 @@ with sync_playwright() as p:
         with pg.expect_download() as d: pg.click('#btnConvert')
         f = f'{OUT}/{name}.zip'; d.value.save_as(f); pg.wait_for_timeout(700); print(name, d.value.suggested_filename, '| dialog:', pg.eval_on_selector('#dlg', 'd => d.open ? d.innerText.replace(/\\n+/g, " ") : ""'))
         if pg.eval_on_selector('#dlg', 'd => d.open'): pg.click('#dlgOk')
+        if not d.value.suggested_filename.endswith('.zip'):
+            w = wave.open(f); print('    single', w.getframerate(), w.getnchannels(), w.getnframes()); return
         return show(f)
-    pg.set_input_files('#inZip', sorted(glob.glob(SRC + '/loose/*'))); pg.wait_for_selector('.asg'); pg.wait_for_timeout(2500)
+    # 名前はそのまま（標準）：1個 → WAV、複数 → ZIP
+    pg.set_input_files('#inZip', glob.glob(SRC + '/loose/Duel*')); pg.wait_for_selector('.asg'); pg.wait_for_timeout(600); print(pg.inner_text('#sumBar'), '/', pg.inner_text('#btnConvert')); pg.screenshot(path=f'{OUT}/one.png', full_page=True); conv('one')
+    pg.click('#btnClear'); pg.set_input_files('#inZip', SRC + '/loose/broken_blaster.mp3'); pg.wait_for_selector('.asg'); pg.click('#btnConvert'); pg.wait_for_selector('#dlg[open]'); print('broken:', pg.inner_text('#dlgBody')); pg.click('#dlgOk'); pg.wait_for_timeout(600)
+    pg.click('#btnClear'); pg.set_input_files('#inZip', sorted(glob.glob(SRC + '/loose/*'))); pg.wait_for_selector('.asg'); pg.wait_for_timeout(1500); print(pg.inner_text('#sumBar')); pg.screenshot(path=f'{OUT}/many.png', full_page=True); conv('many')
+    pg.click('#btnClear'); pg.set_input_files('#inFolder', SRC + '/Music'); pg.wait_for_selector('.asg'); print('music checked', pg.is_checked('[data-inc="0"]')); conv('music_keep')
+    # ボード用の名前にする
+    pg.click('#btnClear'); pg.set_input_files('#inZip', sorted(glob.glob(SRC + '/loose/*'))); pg.wait_for_selector('.asg'); pg.click('[data-v="0"]'); pg.wait_for_timeout(2500)
     print({r.get_attribute('data-rel'): r.input_value() for r in pg.locator('select[data-asg]').all()})
     pg.screenshot(path=f'{OUT}/loose.png', full_page=True)
     pg.locator('select[data-asg][data-rel="abc.mp3"]').select_option('stab'); pg.locator('[data-name]').fill('Dark Saber'); pg.locator('[data-name]').press('Tab')
