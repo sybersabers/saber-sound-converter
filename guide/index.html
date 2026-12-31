@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>使い方ガイド | Saber Sound Converter</title>
-<meta name="description" content="Saber Sound Converter の使い方。MP3 や WAV を Proffieboard などのセーバー用音源に変換して、SD カードに入れるまでの手順。">
+<title>できることと使い方 | Saber Sound Converter</title>
+<meta name="description" content="Saber Sound Converter でできることと使い方。MP3 や WAV、ほかのボード用の音源を、Proffieboard などのセーバーで鳴らせる形に変換する無料ツール。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -31,12 +31,16 @@
   .btn{display:inline-block;background:var(--accent);color:#02121a;font-weight:700;font-size:14px;line-height:1.4;padding:9px 18px;text-decoration:none;white-space:nowrap;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
   .btn:hover{background:#86f0ff} .btn.big{font-size:17px;padding:13px 32px}
   main{max-width:1000px;margin:0 auto;padding:44px 22px 30px}
-  h1{font:700 clamp(30px,5.4vw,46px)/1.2 var(--disp);letter-spacing:.03em;color:#fff;margin:0 0 10px}
+  h1{font:700 clamp(30px,5.4vw,46px)/1.2 var(--disp);letter-spacing:.03em;color:#fff;margin:0 0 10px;word-break:keep-all}
   .lead{margin:0;color:#cfe3ee;font-size:17px}
-  .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0 0}
+  .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 34px}
   .goals a{display:block;padding:16px 18px;border:1px solid var(--line);background:var(--panel);color:var(--muted);text-decoration:none;font-size:14px;line-height:1.7}
   .goals a:hover{border-color:var(--accent)} .goals b{display:block;color:#fff;font-size:17px;margin-bottom:4px}
-  section{margin-top:68px}
+  .cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:26px 0 34px}
+  .ba{display:flex;align-items:center;gap:18px} .ba>div{flex:1;min-width:0;padding:16px 20px;border:1px solid var(--line);background:#050d16}
+  .ba b{display:block;color:var(--muted);font-size:13.5px;margin-bottom:6px} .ba code{display:block;color:#cfe3ee;font-size:16px;line-height:1.9} .ba .to{border-color:var(--accent)} .ba .to code{color:#9fecff} .ba>i{font-style:normal;color:var(--accent);font-size:26px;line-height:1}
+  .mer{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin:20px 0 0} .mer dt{color:#fff;font-weight:700;font-size:17px} .mer dd{margin:4px 0 0;color:#c5dae6}
+  section{margin-top:68px} section.first{margin-top:56px}
   h2{font-size:25px;line-height:1.4;color:#fff;margin:0 0 6px} h2+p{margin:0 0 20px;color:var(--muted)}
   h3{font-size:17px;color:#fff;margin:30px 0 8px}
   ol.st{list-style:none;margin:20px 0;padding:0;counter-reset:s}
@@ -56,7 +60,7 @@
   .ex{margin:14px 0 4px;font-size:14.5px;color:#c5dae6} .ex span{display:block}
   .end{text-align:center;margin-top:64px}
   footer{max-width:1000px;margin:40px auto 0;padding:18px 22px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px} footer p{margin:2px 0}
-  @media (max-width:760px){.goals{grid-template-columns:1fr} main{padding-top:30px} section{margin-top:54px} .hbar{padding:10px 16px;gap:8px} .logo span{display:none} main{padding-left:16px;padding-right:16px} ol.st>li{padding-left:42px}
+  @media (max-width:760px){.mer{grid-template-columns:1fr;gap:18px} .ba{flex-direction:column;align-items:stretch;gap:8px} .ba>i{text-align:center;transform:rotate(90deg)} .goals{grid-template-columns:1fr} main{padding-top:30px} section{margin-top:54px} .hbar{padding:10px 16px;gap:8px} .logo span{display:none} main{padding-left:16px;padding-right:16px} ol.st>li{padding-left:42px}
     th,td{padding:8px} table.nm tbody th{white-space:normal;min-width:92px}}
 </style>
 </head>
@@ -68,21 +72,38 @@
 </div></header>
 
 <main data-l="ja">
-  <h1>使い方ガイド</h1>
-  <p class="lead">手持ちの音源を、セーバーで鳴らせる形にするまでの手順です。</p>
+  <h1>手持ちの音を、<wbr>セーバーの音に。</h1>
+  <p class="lead">MP3 や WAV、ほかのボード用の音源を、セーバーで鳴らせる形に変換する無料ツールです。</p>
+  <p class="cta"><a class="btn big" href="../">ツールを開く</a><a href="#howto">使い方を見る</a></p>
+  <div class="ba" role="img" aria-label="変換の例。clash1.mp3 は clsh/clsh01.wav に、点灯.m4a は out.wav に、Duel.mp3 は tracks/Duel.wav になります">
+    <div><b>入れるもの</b><code>clash1.mp3</code><code>clash2.mp3</code><code>点灯.m4a</code><code>Duel.mp3</code></div>
+    <i aria-hidden="true">→</i>
+    <div class="to"><b>できあがるもの（Proffie の例）</b><code>clsh/clsh01.wav</code><code>clsh/clsh02.wav</code><code>out.wav</code><code>tracks/Duel.wav</code></div>
+  </div>
+
+  <section class="first">
+    <h2>できること</h2>
+    <dl class="mer">
+      <div><dt>好きな曲を BGM にできる</dt><dd>MP3 などの曲を、セーバーで流せる WAV に変換します。1曲でも、まとめてでも大丈夫です。</dd></div>
+      <div><dt>自分だけのフォントを作れる</dt><dd>クラッシュや点灯の音を入れると、フォルダ分けも番号付けも自動で済みます。</dd></div>
+      <div><dt>ほかのボードの音源も使える</dt><dd>Proffieboard・Xenopixel V3・CFX の間で、どの向きにも変換できます。</dd></div>
+      <div><dt>すぐに、安心して使える</dt><dd>無料で、インストールも登録もいりません。音源はPC上のみで処理され、元のファイルも変わりません。</dd></div>
+    </dl>
+  </section>
+
+  <section id="howto">
+  <h2>使い方</h2>
+  <p>やりたいことを選んでください。</p>
   <nav class="goals" aria-label="やりたいこと">
     <a href="#bgm"><b>曲を BGM にする</b>MP3 などの曲を WAV に変換して、セーバーで流します。</a>
     <a href="#font"><b>手持ちの音でフォントを作る</b>クラッシュや点灯の音を集めて、1つの音源にまとめます。</a>
     <a href="#board"><b>別のボード用に変換する</b>Xeno3 用の音源を Proffie 用にする、といった変換です。</a>
   </nav>
-
-  <section>
-    <h2>はじめに</h2>
-    <p>インストールも登録もいりません。パソコン版の Chrome か Edge で開いてください。</p>
+    <h3>始める前に</h3>
     <div class="tw"><table><tbody>
+      <tr><th>使うもの</th><td>パソコン版の Chrome か Edge</td></tr>
       <tr><th>入れられるもの</th><td>音源のフォルダ、ZIP、WAV・MP3・M4A・AAC・OGG・OPUS・FLAC</td></tr>
       <tr><th>できあがるもの</th><td>44.1kHz／16bit／モノラルの WAV（Proffieboard に合う形式）</td></tr>
-      <tr><th>元のファイル</th><td>変わりません。音源はPC上のみで処理されます</td></tr>
     </tbody></table></div>
     <div class="tip"><b>SD カードを触る前に</b>　今の中身をパソコンにコピーしておくと、うまくいかなかったときに戻せます。</div>
   </section>
@@ -157,21 +178,38 @@
 </main>
 
 <main data-l="en">
-  <h1>User guide</h1>
-  <p class="lead">How to turn your own sounds into files your saber can play.</p>
+  <h1>Your sounds, <wbr>on your saber.</h1>
+  <p class="lead">A free tool that converts MP3, WAV and fonts made for other boards into files your saber can play.</p>
+  <p class="cta"><a class="btn big" href="../">Open the tool</a><a href="#howto-en">See how to use it</a></p>
+  <div class="ba" role="img" aria-label="Example: clash1.mp3 becomes clsh/clsh01.wav, power on.m4a becomes out.wav and Duel.mp3 becomes tracks/Duel.wav">
+    <div><b>What you add</b><code>clash1.mp3</code><code>clash2.mp3</code><code>power on.m4a</code><code>Duel.mp3</code></div>
+    <i aria-hidden="true">→</i>
+    <div class="to"><b>What you get (Proffie)</b><code>clsh/clsh01.wav</code><code>clsh/clsh02.wav</code><code>out.wav</code><code>tracks/Duel.wav</code></div>
+  </div>
+
+  <section class="first">
+    <h2>What it can do</h2>
+    <dl class="mer">
+      <div><dt>Play the music you like</dt><dd>Turn MP3 and other songs into WAV files your saber can play, one at a time or all together.</dd></div>
+      <div><dt>Make a font of your own</dt><dd>Add clash, ignition and other sounds. Folders and numbering are done for you.</dd></div>
+      <div><dt>Use fonts from other boards</dt><dd>Convert in any direction between Proffieboard, Xenopixel V3 and CFX.</dd></div>
+      <div><dt>Start right away, safely</dt><dd>Free, with nothing to install and no sign-up. Sounds are processed on your PC only, and your original files stay unchanged.</dd></div>
+    </dl>
+  </section>
+
+  <section id="howto-en">
+  <h2>How to use it</h2>
+  <p>Choose what you want to do.</p>
   <nav class="goals" aria-label="What do you want to do?">
     <a href="#bgm-en"><b>Play music on your saber</b>Convert MP3 and other songs to WAV and use them as tracks.</a>
     <a href="#font-en"><b>Build a font from your sounds</b>Combine clash, ignition and other sounds into one sound font.</a>
     <a href="#board-en"><b>Convert for another board</b>For example, turn a Xeno3 font into a Proffie font.</a>
   </nav>
-
-  <section>
-    <h2>Before you start</h2>
-    <p>There is nothing to install and no sign-up. Open the tool in Chrome or Edge on a computer.</p>
+    <h3>Before you start</h3>
     <div class="tw"><table><tbody>
+      <tr><th>What you need</th><td>Chrome or Edge on a computer</td></tr>
       <tr><th>What you can add</th><td>Font folders, ZIP, WAV, MP3, M4A, AAC, OGG, OPUS and FLAC</td></tr>
       <tr><th>What you get</th><td>44.1kHz / 16-bit / mono WAV, the format that suits a Proffieboard</td></tr>
-      <tr><th>Your original files</th><td>Stay unchanged. Sounds are processed on your PC only</td></tr>
     </tbody></table></div>
     <div class="tip"><b>Before you change the SD card,</b> copy what is on it to your computer so you can go back if something goes wrong.</div>
   </section>
@@ -253,7 +291,7 @@
 <script>
 (() => {
   // 言語はツール本体と共通（localStorage の ssc.lang）
-  const sel = document.getElementById('lang'), T = {ja: '使い方ガイド | Saber Sound Converter', en: 'User guide | Saber Sound Converter'};
+  const sel = document.getElementById('lang'), T = {ja: 'できることと使い方 | Saber Sound Converter', en: 'Features and guide | Saber Sound Converter'};
   let l = null; try { l = JSON.parse(localStorage.getItem('ssc.lang')); } catch {}
   if (/-en$/.test(location.hash)) l = 'en';
   if (l !== 'ja' && l !== 'en') l = (navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en';
