@@ -52,6 +52,7 @@
   .dot{width:8px;height:8px;border-radius:50%;background:#3d5566}
   .dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 1.8s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.4}}
+  .glink{text-decoration:none}
   #status{color:var(--muted);font-size:11.5px;font-family:var(--mono);letter-spacing:.06em}
 
   select,input[type=text],input[type=number],textarea{background:var(--panel2);color:var(--text);border:1px solid rgba(55,226,255,.35);border-radius:0;padding:7px 9px;font:inherit}
@@ -253,6 +254,7 @@
   <div class="logo"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#37e2ff" stroke-opacity=".35"/><circle cx="17" cy="17" r="11" fill="none" stroke="#37e2ff" stroke-width="2" stroke-dasharray="14 6 3 6" class="ring-spin"/><circle cx="17" cy="17" r="3" fill="#37e2ff"/></svg><span data-t="appTitle"></span></div>
   <span id="status"></span>
   <span class="hsp"></span>
+  <a class="btn small glink" href="guide/" target="_blank" data-t="guide"></a>
   <select id="langSel" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select>
 </div></header>
 
@@ -306,6 +308,7 @@
 <footer>
   <div class="f-row">
     <p class="shop">Made by <a id="shopLink" target="_blank" rel="noopener"><b>SYBER SABERS</b></a></p>
+    <p><a href="guide/" target="_blank" data-t="guide"></a></p>
     <p><a href="#" id="mailLink">Contact</a></p>
     <p class="f-share" id="shareFoot"></p>
   </div>
@@ -327,7 +330,7 @@
  * ===================================================================== */
 const LANG = {
 ja: {
-  appTitle: 'Saber Sound Converter',
+  appTitle: 'Saber Sound Converter', guide: '使い方',
   kick: 'SOUND FONT // FORMAT CONVERTER', wTitle: 'CONVERT YOUR FONT',
   wSub: 'セーバー音源を別のボード用に変換。WAV や MP3 からも作れます',
   privacy: '音源はPC上のみで処理されます。',
@@ -386,7 +389,7 @@ ja: {
   fPrivacy: '音源はこのパソコンの外に出ません。', fUnofficial: '非公式ツールです。ご利用は自己責任でお願いします。'
 },
 en: {
-  appTitle: 'Saber Sound Converter',
+  appTitle: 'Saber Sound Converter', guide: 'User guide',
   kick: 'SOUND FONT // FORMAT CONVERTER', wTitle: 'CONVERT YOUR FONT',
   wSub: 'Convert saber sound fonts for another board, or build one from WAV and MP3 files',
   privacy: 'Sounds are processed on your PC only.',

@@ -18,6 +18,8 @@ WAV・MP3・M4A・AAC・OGG・OPUS・FLAC のばらばらの音声からも、�
 | `src/zip.js` | ZIP の読み書き（自前実装）と WAV 形式チェック、音声 → 44.1kHz／16bit／モノラル WAV |
 | `src/core.js` | 共通部品、入力（フォルダ／ZIP／ドラッグ＆ドロップ） |
 | `src/app.js` | 画面 |
+| `src/guide.html` | 使い方ガイド（`guide/index.html` になる）。音の名前の表は `src/guide_table.js` が対応表から作る |
+| `test/guide_shots.py` | ガイドの画面画像を撮り直す（画面を変えたら実行） |
 
 ## テスト
 

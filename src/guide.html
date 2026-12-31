@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方ガイド | Saber Sound Converter</title>
+<meta name="description" content="Saber Sound Converter の使い方。MP3 や WAV を Proffieboard などのセーバー用音源に変換して、SD カードに入れるまでの手順。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/*__FONTS__*/
+  :root{--bg:#03060b;--panel:#071420;--line:rgba(55,226,255,.2);--text:#e6f4ff;--muted:#9dbbcc;--accent:#37e2ff;--warn:#ff9a3c;
+    --disp:'PWC Display',system-ui,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;--mono:'PWC Mono',ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box}
+  html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:76px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;color:var(--text);font:15.5px/1.85 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+    background:radial-gradient(ellipse at 70% 0,rgba(42,140,255,.2),transparent 700px) no-repeat var(--bg)}
+  a{color:var(--accent)} img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+  html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
+  a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  header{position:sticky;top:0;z-index:5;background:rgba(3,8,14,.94);border-bottom:1px solid var(--line)}
+  .hbar{max-width:1000px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 16px/1.2 var(--disp);letter-spacing:.08em;margin-right:auto;text-transform:uppercase}
+  select{background:var(--panel);color:var(--text);border:1px solid rgba(55,226,255,.35);padding:7px 9px;font:inherit;font-size:14px}
+  .btn{display:inline-block;background:var(--accent);color:#02121a;font-weight:700;font-size:14px;line-height:1.4;padding:9px 18px;text-decoration:none;white-space:nowrap;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+  .btn:hover{background:#86f0ff} .btn.big{font-size:17px;padding:13px 32px}
+  main{max-width:1000px;margin:0 auto;padding:44px 22px 30px}
+  h1{font:700 clamp(30px,5.4vw,46px)/1.2 var(--disp);letter-spacing:.03em;color:#fff;margin:0 0 10px}
+  .lead{margin:0;color:#cfe3ee;font-size:17px}
+  .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0 0}
+  .goals a{display:block;padding:16px 18px;border:1px solid var(--line);background:var(--panel);color:var(--muted);text-decoration:none;font-size:14px;line-height:1.7}
+  .goals a:hover{border-color:var(--accent)} .goals b{display:block;color:#fff;font-size:17px;margin-bottom:4px}
+  section{margin-top:68px}
+  h2{font-size:25px;line-height:1.4;color:#fff;margin:0 0 6px} h2+p{margin:0 0 20px;color:var(--muted)}
+  h3{font-size:17px;color:#fff;margin:30px 0 8px}
+  ol.st{list-style:none;margin:20px 0;padding:0;counter-reset:s}
+  ol.st>li{counter-increment:s;position:relative;padding:0 0 20px 50px}
+  ol.st>li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border:1px solid var(--accent);color:var(--accent);font:400 16px/28px var(--mono);text-align:center}
+  ol.st>li:not(:last-child)::after{content:'';position:absolute;left:15px;top:38px;bottom:4px;width:1px;background:var(--line)}
+  ol.st b{color:#fff} ol.st p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+  .ui{border:1px solid rgba(55,226,255,.45);background:rgba(55,226,255,.08);color:#dff8ff;padding:1px 7px;font-size:.92em;white-space:nowrap}
+  code{font-family:var(--mono);color:#9fecff;letter-spacing:.02em;overflow-wrap:anywhere}
+  pre{margin:10px 0 4px;padding:13px 16px;background:#050d16;border:1px solid var(--line);font:14px/1.75 var(--mono),"Hiragino Sans","Meiryo",sans-serif;color:#9fecff;overflow-x:auto} pre i{font-style:normal;color:var(--muted)}
+  .tip{border-left:3px solid var(--warn);background:rgba(255,154,60,.08);padding:12px 16px;margin:18px 0;font-size:14.5px;color:#ffe0c2} .tip b{color:#ffc58f}
+  .shot{margin:22px 0}
+  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top} thead th{color:var(--accent);font-weight:600;white-space:nowrap} tbody th{color:#fff;font-weight:600;white-space:nowrap} td.no{color:#5f7c8d}
+  details{border-bottom:1px solid var(--line)} details>summary{cursor:pointer;padding:13px 0;color:#fff;font-weight:600} details>p,details>ul{margin:0 0 16px;padding-left:18px;color:#c5dae6} details>ul{padding-left:36px}
+  td code{white-space:nowrap}
+  .ex{margin:14px 0 4px;font-size:14.5px;color:#c5dae6} .ex span{display:block}
+  .end{text-align:center;margin-top:64px}
+  footer{max-width:1000px;margin:40px auto 0;padding:18px 22px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px} footer p{margin:2px 0}
+  @media (max-width:760px){.goals{grid-template-columns:1fr} main{padding-top:30px} section{margin-top:54px} .hbar{padding:10px 16px;gap:8px} .logo span{display:none} main{padding-left:16px;padding-right:16px} ol.st>li{padding-left:42px}
+    th,td{padding:8px} table.nm tbody th{white-space:normal;min-width:92px}}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <a class="logo" href="../" aria-label="Saber Sound Converter"><img src="../favicon.svg" alt="" style="width:28px;border:0"><span>Saber Sound Converter</span></a>
+  <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option></select>
+  <a class="btn" href="../"><span data-l="ja">ツールを開く</span><span data-l="en">Open the tool</span></a>
+</div></header>
+
+<main data-l="ja">
+  <h1>使い方ガイド</h1>
+  <p class="lead">手持ちの音源を、セーバーで鳴らせる形にするまでの手順です。</p>
+  <nav class="goals" aria-label="やりたいこと">
+    <a href="#bgm"><b>曲を BGM にする</b>MP3 などの曲を WAV に変換して、セーバーで流します。</a>
+    <a href="#font"><b>手持ちの音でフォントを作る</b>クラッシュや点灯の音を集めて、1つの音源にまとめます。</a>
+    <a href="#board"><b>別のボード用に変換する</b>Xeno3 用の音源を Proffie 用にする、といった変換です。</a>
+  </nav>
+
+  <section>
+    <h2>はじめに</h2>
+    <p>インストールも登録もいりません。パソコン版の Chrome か Edge で開いてください。</p>
+    <div class="tw"><table><tbody>
+      <tr><th>入れられるもの</th><td>音源のフォルダ、ZIP、WAV・MP3・M4A・AAC・OGG・OPUS・FLAC</td></tr>
+      <tr><th>できあがるもの</th><td>44.1kHz／16bit／モノラルの WAV（Proffieboard に合う形式）</td></tr>
+      <tr><th>元のファイル</th><td>変わりません。音源はPC上のみで処理されます</td></tr>
+    </tbody></table></div>
+    <div class="tip"><b>SD カードを触る前に</b>　今の中身をパソコンにコピーしておくと、うまくいかなかったときに戻せます。</div>
+  </section>
+
+  <section id="bgm">
+    <h2>曲を BGM にする</h2>
+    <p>Proffieboard のセーバーで曲を流す手順です。</p>
+    <ol class="st">
+      <li><b>曲のファイルをドロップする</b><p>何曲でもまとめて入れられます。</p></li>
+      <li><b>ファイル名は <span class="ui">そのまま</span> で、<span class="ui">ダウンロード</span> を押す</b><p>1曲なら WAV、2曲以上なら ZIP で保存されます。ZIP は展開してください。</p></li>
+      <li><b>SD カードの <code>tracks</code> フォルダに入れる</b><p>曲を使いたいフォントのフォルダの中です。なければ <code>tracks</code> という名前で作ります。</p>
+<pre>SD カード
+└ MyFont          <i>← フォントのフォルダ</i>
+   └ tracks
+      └ theme.wav <i>← ここに入れる</i></pre></li>
+      <li><b>プリセットの BGM に曲を選ぶ</b><p><a href="https://webconfig.sybersabers.com/" target="_blank" rel="noopener">Proffie Web Config</a> を使うと、ブラウザから選べます。</p></li>
+    </ol>
+    <div class="shot"><img src="keep-ja.jpg" alt="ファイル名をそのままにして変換する画面" loading="lazy"></div>
+    <div class="tip"><b>曲名は英数字がおすすめ</b>　日本語や記号の入った名前は、ボードによっては再生できないことがあります。</div>
+  </section>
+
+  <section id="font">
+    <h2>手持ちの音でフォントを作る</h2>
+    <p>ボードは決まった名前の音だけを鳴らします。このツールが、その名前に付け替えます。</p>
+    <ol class="st">
+      <li><b>音のファイルをまとめてドロップする</b><p>「clash1.mp3」「点灯.wav」のように中身が分かる名前にしておくと、種類が自動で選ばれます。</p></li>
+      <li><b>変換先のボードを選ぶ</b></li>
+      <li><b>ファイル名で <span class="ui">PROFFIE の名前にする</span> を選ぶ</b><p>Xeno3 や CFX を選んだときは、そのボードの名前が出ます。</p></li>
+      <li><b>音の種類を確認する</b><p>▶ で試聴できます。違っていたら選び直してください。同じ種類が2つ以上あれば、番号は自動で付きます。</p></li>
+      <li><b>フォント名を付けて <span class="ui">ダウンロード</span></b><p>フォント名がそのままフォルダの名前になります。英数字で付けてください。</p></li>
+      <li><b>ZIP を展開して、中のフォルダを SD カードに入れる</b><p>Proffieboard は、SD カードを開いてすぐの場所にフォルダごと入れます。</p></li>
+      <li><b>プリセットのフォントに、そのフォルダを選ぶ</b><p>ここでも <a href="https://webconfig.sybersabers.com/" target="_blank" rel="noopener">Proffie Web Config</a> が使えます。</p></li>
+    </ol>
+    <div class="shot"><img src="types-ja.jpg" alt="音の種類を選ぶ画面" loading="lazy"></div>
+    <h3>まずそろえたい音</h3>
+    <p style="margin:0"><code>hum</code>（ハム音）、<code>out</code>（点灯）、<code>in</code>（消灯）、<code>clsh</code>（クラッシュ）、<code>swng</code>（スイング）の5つがあれば、基本の動きに音が付きます。スムーススイングを使うときは、<code>swingl</code> と <code>swingh</code> を必ずペアで用意してください。</p>
+  </section>
+
+  <section id="board">
+    <h2>別のボード用に変換する</h2>
+    <p>音の中身はそのままに、ファイル名とフォルダの形を変換先のボードに合わせます。</p>
+    <ol class="st">
+      <li><b>音源のフォルダか ZIP をドロップする</b><p>複数の音源もまとめて入れられます。1つのフォルダが1つの音源になります。</p></li>
+      <li><b>変換先のボードを選ぶ</b><p>元のボードは自動で判定します。違っていたら <span class="ui">判定</span> で選び直せます。</p></li>
+      <li><b>変換前と変換後の名前を確認する</b><p>変換先と同じ形式の音源は、最初はチェックが外れています。</p></li>
+      <li><b><span class="ui">ダウンロード</span> を押し、ZIP を展開して SD カードに入れる</b><p>Xeno3 は、SD カードの番号に合わせてフォルダ名を付け直してください。</p></li>
+    </ol>
+    <div class="shot"><img src="board-ja.jpg" alt="Xeno3 の音源を Proffie 用に変換する画面" loading="lazy"></div>
+    <div class="tw"><table><thead><tr><th></th><th>読み込み</th><th>書き出し</th></tr></thead><tbody>
+      <tr><th>Proffieboard</th><td>○</td><td>○</td></tr><tr><th>Xenopixel V3（Xeno3）</th><td>○</td><td>○</td></tr><tr><th>CFX／Golden Harvest v3</th><td>○</td><td>○</td></tr><tr><th>Verso・Asteria</th><td>○</td><td class="no">—</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="names">
+    <h2>音の種類とファイル名</h2>
+    <p>ボードごとの正式な名前です。変換すると自動でこの名前になります。</p>
+    <!--TABLE:ja-->
+  </section>
+
+  <section id="faq">
+    <h2>困ったとき</h2>
+    <p>よくある質問をまとめました。</p>
+    <details><summary>セーバーで音が鳴らない</summary><ul><li>効果音なら、ボードの名前（<code>clsh</code> など）で変換したか確認してください。「そのまま」の名前では鳴りません。</li><li>フォルダを二重に入れていないか確認してください（<code>MyFont/MyFont/hum.wav</code> になっていると読めません）。</li><li>プリセットのフォント名と、SD カードのフォルダ名が同じか確認してください。</li></ul></details>
+    <details><summary>ハム音のつなぎ目で「プツッ」と鳴る</summary><p>MP3 は、くり返すとつなぎ目に音が入ることがあります。ハム音・スムーススイング・ロックアップは、できるだけ WAV の音源を使ってください。</p></details>
+    <details><summary><code>_unmapped</code> フォルダは何？</summary><p>種類を選んでいない音や、変換先のボードにない音が入ります。消さずに残しているだけなので、使わないなら削除して構いません。</p></details>
+    <details><summary>音を短く切ったり、音量を変えたりできる？</summary><p>このツールではできません。Audacity などの音声編集ソフトで直してから入れてください。</p></details>
+    <details><summary>読み込めない音声がある</summary><p>AIFF と WMA には対応していません。音楽配信サービスのアプリ内に保存した曲も、保護されているため変換できません。</p></details>
+    <details><summary>音源を足すたびに増えていく</summary><p>続けて足せるように、前の音源を残しています。次の作業に移るときは、ダウンロードの隣の <span class="ui">クリア</span> を押してください。</p></details>
+    <details><summary>市販の曲や、購入したフォントを変換してもいい？</summary><p>個人で楽しむ範囲で使い、変換したデータの配布や販売はしないでください。購入したフォントは、販売元の利用条件も確認してください。</p></details>
+  </section>
+  <div class="end"><a class="btn big" href="../">ツールを開く</a></div>
+</main>
+
+<main data-l="en">
+  <h1>User guide</h1>
+  <p class="lead">How to turn your own sounds into files your saber can play.</p>
+  <nav class="goals" aria-label="What do you want to do?">
+    <a href="#bgm-en"><b>Play music on your saber</b>Convert MP3 and other songs to WAV and use them as tracks.</a>
+    <a href="#font-en"><b>Build a font from your sounds</b>Combine clash, ignition and other sounds into one sound font.</a>
+    <a href="#board-en"><b>Convert for another board</b>For example, turn a Xeno3 font into a Proffie font.</a>
+  </nav>
+
+  <section>
+    <h2>Before you start</h2>
+    <p>There is nothing to install and no sign-up. Open the tool in Chrome or Edge on a computer.</p>
+    <div class="tw"><table><tbody>
+      <tr><th>What you can add</th><td>Font folders, ZIP, WAV, MP3, M4A, AAC, OGG, OPUS and FLAC</td></tr>
+      <tr><th>What you get</th><td>44.1kHz / 16-bit / mono WAV, the format that suits a Proffieboard</td></tr>
+      <tr><th>Your original files</th><td>Stay unchanged. Sounds are processed on your PC only</td></tr>
+    </tbody></table></div>
+    <div class="tip"><b>Before you change the SD card,</b> copy what is on it to your computer so you can go back if something goes wrong.</div>
+  </section>
+
+  <section id="bgm-en">
+    <h2>Play music on your saber</h2>
+    <p>These steps are for sabers with a Proffieboard.</p>
+    <ol class="st">
+      <li><b>Drop your songs on the page</b><p>You can add as many as you like at once.</p></li>
+      <li><b>Leave the file names on <span class="ui">Keep as is</span> and press <span class="ui">Download</span></b><p>One song is saved as a WAV, two or more as a ZIP. Extract the ZIP.</p></li>
+      <li><b>Put the songs in the <code>tracks</code> folder on the SD card</b><p>It goes inside the font folder you want to use. If there is none, create a folder named <code>tracks</code>.</p>
+<pre>SD card
+└ MyFont          <i>← font folder</i>
+   └ tracks
+      └ theme.wav <i>← put it here</i></pre></li>
+      <li><b>Choose the song as the preset's track</b><p>You can do this in your browser with <a href="https://webconfig.sybersabers.com/" target="_blank" rel="noopener">Proffie Web Config</a>.</p></li>
+    </ol>
+    <div class="shot"><img src="keep-en.jpg" alt="Converting songs while keeping their names" loading="lazy"></div>
+    <div class="tip"><b>Plain names are safest.</b> Some boards may not play files whose names contain non-English characters or symbols.</div>
+  </section>
+
+  <section id="font-en">
+    <h2>Build a font from your sounds</h2>
+    <p>A board only plays sounds that have the names it expects. The tool gives your files those names.</p>
+    <ol class="st">
+      <li><b>Drop all your sound files on the page</b><p>If the names describe the sound, such as "clash1.mp3", the type is chosen for you.</p></li>
+      <li><b>Choose the target board</b></li>
+      <li><b>Under File names, choose <span class="ui">Use PROFFIE names</span></b><p>If you picked Xeno3 or CFX, the button shows that board instead.</p></li>
+      <li><b>Check what each sound is</b><p>Press ▶ to listen and change any that are wrong. Several sounds of one type are numbered automatically.</p></li>
+      <li><b>Name the font and press <span class="ui">Download</span></b><p>The font name becomes the folder name. Use plain letters and numbers.</p></li>
+      <li><b>Extract the ZIP and copy the folder inside it to the SD card</b><p>For a Proffieboard, put the whole folder at the top level of the card.</p></li>
+      <li><b>Choose that folder as the preset's font</b><p><a href="https://webconfig.sybersabers.com/" target="_blank" rel="noopener">Proffie Web Config</a> works here too.</p></li>
+    </ol>
+    <div class="shot"><img src="types-en.jpg" alt="Choosing what each sound is" loading="lazy"></div>
+    <h3>Sounds to start with</h3>
+    <p style="margin:0">With <code>hum</code>, <code>out</code> (power on), <code>in</code> (power off), <code>clsh</code> (clash) and <code>swng</code> (swing), the basic actions all have a sound. For SmoothSwing, always provide <code>swingl</code> and <code>swingh</code> as a pair.</p>
+  </section>
+
+  <section id="board-en">
+    <h2>Convert for another board</h2>
+    <p>The sounds stay the same. File names and folders change to suit the target board.</p>
+    <ol class="st">
+      <li><b>Drop a font folder or ZIP on the page</b><p>Several fonts at once are fine. Each folder counts as one font.</p></li>
+      <li><b>Choose the target board</b><p>The original board is detected for you. If it is wrong, change it under <span class="ui">Detected</span>.</p></li>
+      <li><b>Check the names before and after</b><p>Fonts already in the target format start unchecked.</p></li>
+      <li><b>Press <span class="ui">Download</span>, extract the ZIP and copy it to the SD card</b><p>For Xeno3, rename the folder to match the numbering on your SD card.</p></li>
+    </ol>
+    <div class="shot"><img src="board-en.jpg" alt="Converting a Xeno3 font for Proffie" loading="lazy"></div>
+    <div class="tw"><table><thead><tr><th></th><th>Reads</th><th>Writes</th></tr></thead><tbody>
+      <tr><th>Proffieboard</th><td>Yes</td><td>Yes</td></tr><tr><th>Xenopixel V3 (Xeno3)</th><td>Yes</td><td>Yes</td></tr><tr><th>CFX / Golden Harvest v3</th><td>Yes</td><td>Yes</td></tr><tr><th>Verso, Asteria</th><td>Yes</td><td class="no">—</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="names-en">
+    <h2>Sound types and file names</h2>
+    <p>These are the names each board uses. The tool applies them for you.</p>
+    <!--TABLE:en-->
+  </section>
+
+  <section id="faq-en">
+    <h2>Troubleshooting</h2>
+    <p>Answers to common questions.</p>
+    <details><summary>My saber does not play the sound</summary><ul><li>For effect sounds, check that you converted them with board names such as <code>clsh</code>. They will not play under their original names.</li><li>Check that the folder is not nested twice, as in <code>MyFont/MyFont/hum.wav</code>.</li><li>Check that the preset's font name matches the folder name on the SD card.</li></ul></details>
+    <details><summary>The hum clicks each time it loops</summary><p>MP3 files can add a click where the sound repeats. For hum, SmoothSwing and lockup, use WAV sources when you can.</p></details>
+    <details><summary>What is the <code>_unmapped</code> folder?</summary><p>It holds sounds with no type chosen and sounds the target board does not have. They are kept only so nothing gets lost, so you can delete the folder if you do not need it.</p></details>
+    <details><summary>Can I trim sounds or change the volume?</summary><p>Not in this tool. Edit the sound first in an audio editor such as Audacity.</p></details>
+    <details><summary>Some files cannot be read</summary><p>AIFF and WMA are not supported. Songs saved inside a streaming app are protected and cannot be converted.</p></details>
+    <details><summary>The list grows every time I add files</summary><p>Earlier files stay so you can keep adding. To start over, press <span class="ui">Clear</span> next to Download.</p></details>
+    <details><summary>May I convert songs or fonts I bought?</summary><p>Keep them for personal use and do not share or sell the converted files. For purchased fonts, also check the seller's terms.</p></details>
+  </section>
+  <div class="end"><a class="btn big" href="../">Open the tool</a></div>
+</main>
+
+<footer>
+  <p>Made by <a href="https://sybersabers.com/?utm_source=convert&amp;utm_medium=referral&amp;utm_campaign=saber_sound_converter" target="_blank" rel="noopener">SYBER SABERS</a></p>
+  <p><span data-l="ja">非公式ツールです。ご利用は自己責任でお願いします。</span><span data-l="en">Unofficial tool. Use at your own risk.</span></p>
+  <p>© 2026 SYBER SABERS. All rights reserved. ProffieOS © Fredrik Hubinette. Xenopixel, CFX and other names belong to their owners.</p>
+</footer>
+<script>
+(() => {
+  // 言語はツール本体と共通（localStorage の ssc.lang）
+  const sel = document.getElementById('lang'), T = {ja: '使い方ガイド | Saber Sound Converter', en: 'User guide | Saber Sound Converter'};
+  let l = null; try { l = JSON.parse(localStorage.getItem('ssc.lang')); } catch {}
+  if (/-en$/.test(location.hash)) l = 'en';
+  if (l !== 'ja' && l !== 'en') l = (navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+  const set = v => { document.documentElement.lang = sel.value = v; document.title = T[v]; };
+  set(l); sel.onchange = () => { set(sel.value); try { localStorage.setItem('ssc.lang', JSON.stringify(sel.value)); } catch {} };
+  if (location.hash) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

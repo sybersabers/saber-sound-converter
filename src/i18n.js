@@ -3,7 +3,7 @@
  * ===================================================================== */
 const LANG = {
 ja: {
-  appTitle: 'Saber Sound Converter',
+  appTitle: 'Saber Sound Converter', guide: '使い方',
   kick: 'SOUND FONT // FORMAT CONVERTER', wTitle: 'CONVERT YOUR FONT',
   wSub: 'セーバー音源を別のボード用に変換。WAV や MP3 からも作れます',
   privacy: '音源はPC上のみで処理されます。',
@@ -62,7 +62,7 @@ ja: {
   fPrivacy: '音源はこのパソコンの外に出ません。', fUnofficial: '非公式ツールです。ご利用は自己責任でお願いします。'
 },
 en: {
-  appTitle: 'Saber Sound Converter',
+  appTitle: 'Saber Sound Converter', guide: 'User guide',
   kick: 'SOUND FONT // FORMAT CONVERTER', wTitle: 'CONVERT YOUR FONT',
   wSub: 'Convert saber sound fonts for another board, or build one from WAV and MP3 files',
   privacy: 'Sounds are processed on your PC only.',
