@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), SSC = require('./convert.js');
 const LANG = new Function(fs.readFileSync(path.join(__dirname, 'i18n.js'), 'utf8') + ';return LANG;')();
 const MAIN = ['hum', 'out', 'in', 'clsh', 'swng', 'swingl', 'swingh', 'blst', 'lock', 'stab', 'force', 'quote', 'font', 'boot', 'track'];
-const TX = {ja: {h: '音', more: 'ほかの音も見る', ex: '同じ音が2つ以上あるときは、番号が付きます。'}, en: {h: 'Sound', more: 'Show the other sounds', ex: 'When there are two or more of one sound, they are numbered.'}};
+const TX = {ja: {h: 'サウンド', more: 'ほかのサウンドも見る', ex: '同じ種類が2つ以上あるときは、番号が付きます。'}, en: {h: 'Sound', more: 'Show the other sounds', ex: 'When there are two or more of one sound, they are numbered.'}};
 const EX = ['clsh/clsh01.wav, clsh/clsh02.wav', 'clash (1).wav, clash (2).wav', 'clash1.wav, clash2.wav'];
 const out = {};
 for (const l of ['ja', 'en']) {

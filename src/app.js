@@ -213,7 +213,7 @@ const App = {
 
   renderSource(){
     const n = this.fonts.length, files = this.fonts.reduce((a, f) => a + f.files.length, 0);
-    $('srcInfo').innerHTML = n ? `<span class="mono badge">${esc(t('loaded', {fonts: n, files}))}</span>${this.ignored ? ` <small>${esc(t('ignored', {n: this.ignored}))}</small>` : ''} <button class="btn tiny" id="btnClear">${t('clear')}</button>` : '';
+    $('srcInfo').innerHTML = n ? `<span class="mono badge">${esc(this.fonts.every(f => f.loose) ? `${files} ${t('files')}` : t('loaded', {fonts: n, files}))}</span>${this.ignored ? ` <small>${esc(t('ignored', {n: this.ignored}))}</small>` : ''} <button class="btn tiny" id="btnClear">${t('clear')}</button>` : '';
     const c = $('btnClear'); if (c) c.onclick = () => this.clearAll();
     $('drop').classList.toggle('has', n > 0);
   },
